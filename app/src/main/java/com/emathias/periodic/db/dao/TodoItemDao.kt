@@ -6,6 +6,7 @@ import androidx.room.Query
 import androidx.room.Update
 import com.emathias.periodic.db.entities.TodoItem
 import kotlinx.coroutines.flow.Flow
+import java.time.Instant
 import javax.inject.Singleton
 
 @Dao
@@ -37,6 +38,9 @@ interface TodoItemDao {
         """
     )
     suspend fun updateOpenContent(scheduledItemId: Long, title: String, description: String): Int
+
+    @Query("UPDATE TodoItem SET completedAt = :completedAt WHERE id = :id AND completedAt IS NULL")
+    suspend fun complete(id: Long, completedAt: Instant)
 
     @Query("SELECT COUNT(*) FROM TodoItem WHERE completedAt IS NULL")
     suspend fun countOpen(): Int
