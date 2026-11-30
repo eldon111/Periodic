@@ -107,6 +107,8 @@ dependencies {
     implementation(libs.work)
     implementation(libs.hilt)
     implementation(libs.androidx.hilt.work)
+    implementation(libs.androidx.glance.appwidget)
+    implementation(libs.androidx.glance.material3)
 
     implementation(libs.lib.recur)
 

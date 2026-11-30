@@ -53,6 +53,10 @@ object FakeTodoItemDao : TodoItemDao {
         return openItems.size
     }
 
+    override suspend fun complete(id: Long, completedAt: java.time.Instant) {
+        map[id]?.takeIf { !it.completed }?.let { map[id] = it.copy(completedAt = completedAt) }
+    }
+
     override suspend fun countOpen(): Int = map.values.count { !it.completed }
 
     override suspend fun countOverdue(today: Long): Int =
