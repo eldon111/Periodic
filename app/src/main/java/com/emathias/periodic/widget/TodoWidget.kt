@@ -99,7 +99,7 @@ private fun WidgetContent(context: Context, items: List<TodoItem>, today: LocalD
                     .cornerRadius(16.dp)
                     .background(GlanceTheme.colors.primary)
                     .padding(horizontal = 12.dp, vertical = 4.dp)
-                    .clickable(actionStartActivity<AddTodoActivity>()),
+                    .clickable(actionStartActivity(Intent(context, AddTodoActivity::class.java))),
             ) {
                 Text(
                     text = "+",
