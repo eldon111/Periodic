@@ -3,6 +3,8 @@ package com.emathias.periodic.widget
 import android.content.Context
 import android.content.Intent
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
@@ -57,11 +59,14 @@ private fun Context.todoItemDao(): TodoItemDao =
 class TodoWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val items = context.todoItemDao().getOpen().first()
-        val today = LocalDate.now()
+        val dao = context.todoItemDao()
+        val initial = dao.getOpen().first()
         provideContent {
+            // Collect inside the composition: Glance reuses a live session on update(),
+            // so a one-shot read in provideGlance would go stale.
+            val items by dao.getOpen().collectAsState(initial)
             GlanceTheme {
-                WidgetContent(context, items, today)
+                WidgetContent(context, items, LocalDate.now())
             }
         }
     }
