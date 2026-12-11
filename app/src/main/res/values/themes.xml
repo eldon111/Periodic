@@ -11,4 +11,11 @@
         <!-- Light navigation bar content (dark icons) -->
         <item name="android:windowLightNavigationBar">true</item>
     </style>
+
+    <style name="Theme.Periodic.Translucent">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
 </resources>

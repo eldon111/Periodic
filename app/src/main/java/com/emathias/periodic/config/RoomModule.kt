@@ -15,12 +15,15 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
 
 @Module
 @InstallIn(SingletonComponent::class)
 class RoomModule {
 
+    // Single instance so Room invalidation (used to refresh the widget) sees every write.
     @Provides
+    @Singleton
     fun providesAppDatabase(@ApplicationContext applicationContext: Context): AppDatabase {
         return Room
             .databaseBuilder(
