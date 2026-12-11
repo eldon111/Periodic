@@ -152,6 +152,8 @@ class ScheduleTest {
         assertEquals("Every other week on Monday, Wednesday", d("FREQ=WEEKLY;INTERVAL=2;BYDAY=WE,MO"))
         assertEquals("Every weekday", d("FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR"))
         assertEquals("Every other month on day 15", d("FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=15"))
+        assertEquals("Every month on days 1 and 15", d("FREQ=MONTHLY;BYMONTHDAY=1,15"))
+        assertEquals("Every month on days 3, 5, and last day", d("FREQ=MONTHLY;BYMONTHDAY=3,5,-1"))
         assertEquals("Every month on the last day", d("FREQ=MONTHLY;BYMONTHDAY=-1"))
         assertEquals("Every month on the second Tuesday", d("FREQ=MONTHLY;BYDAY=2TU"))
         assertEquals("Every month on the last Friday", d("FREQ=MONTHLY;BYDAY=-1FR"))

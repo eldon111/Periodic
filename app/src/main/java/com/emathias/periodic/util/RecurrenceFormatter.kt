@@ -17,7 +17,7 @@ import java.util.Locale
 /**
  * Describes a [Schedule] in plain English for a supported subset of RRULE:
  * DAILY/WEEKLY/MONTHLY/YEARLY with INTERVAL, BYDAY (weekly, or one nth weekday monthly),
- * BYMONTHDAY (monthly, single value, -1 = last day), and UNTIL / COUNT.
+ * BYMONTHDAY (monthly, 1..31 or -1 = last day; several values allowed), and UNTIL / COUNT.
  * Anything else is described as "Custom repeat".
  */
 object RecurrenceFormatter {
@@ -96,6 +96,15 @@ object RecurrenceFormatter {
                         -1 -> "$prefix on the last day"
                         in 1..31 -> "$prefix on day $day"
                         else -> return null
+                    }
+
+                    byDay.isEmpty() && byMonthDay.size > 1 -> {
+                        if (byMonthDay.any { it != -1 && it !in 1..31 }) return null
+                        val days = byMonthDay.distinct().sortedBy { if (it < 0) 100 else it }
+                        val names = days.map { if (it == -1) "last day" else it.toString() }
+                        val list = if (names.size == 2) names.joinToString(" and ")
+                        else names.dropLast(1).joinToString(", ") + ", and " + names.last()
+                        "$prefix on ${if (days.all { it > 0 }) "days " else ""}$list"
                     }
 
                     byDay.isEmpty() && byMonthDay.isEmpty() -> "$prefix on day ${startDate.dayOfMonth}"

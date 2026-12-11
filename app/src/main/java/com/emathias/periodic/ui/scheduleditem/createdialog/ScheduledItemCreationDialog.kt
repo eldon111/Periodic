@@ -97,6 +97,10 @@ fun ScheduledItemCreationDialog(
     val intervalValid = intervalText.toIntOrNull()?.let { it in 1..99 } == true
     var weekdays by remember { mutableStateOf(emptySet<DayOfWeek>()) }
     var monthlyMode by remember { mutableStateOf(MonthlyMode.DAY_OF_MONTH) }
+    var monthDaysText by remember { mutableStateOf("") }
+    val parsedMonthDays = Repetition.parseMonthDays(monthDaysText)
+    val monthDaysValid = monthlyMode != MonthlyMode.DAYS_OF_MONTH ||
+        unit != RepeatUnit.MONTH || parsedMonthDays != null
     var endDate by remember(scheduledItem?.id) {
         mutableStateOf(initialEndDate)
     }
@@ -105,7 +109,7 @@ fun ScheduledItemCreationDialog(
     val endDateChanged = selectedEndDate != initialEndDate
     val endValid = selectedEndDate?.isBefore(startDate) != true &&
         (!endDateChanged || selectedEndDate == null || selectedEndDate.isAfter(LocalDate.now()))
-    val canSubmit = title.isNotBlank() && (isEditing || intervalValid) && endValid
+    val canSubmit = title.isNotBlank() && (isEditing || (intervalValid && monthDaysValid)) && endValid
     val dismissEvent = if (isEditing) HideEditDialog else HideAddDialog
 
     Dialog(onDismissRequest = { onEvent(dismissEvent) }) {
@@ -296,6 +300,26 @@ fun ScheduledItemCreationDialog(
                                 ) {
                                     monthlyMode = MonthlyMode.LAST_DAY
                                 }
+                                MonthlyOption(
+                                    "On specific days",
+                                    monthlyMode == MonthlyMode.DAYS_OF_MONTH
+                                ) {
+                                    monthlyMode = MonthlyMode.DAYS_OF_MONTH
+                                }
+                                if (monthlyMode == MonthlyMode.DAYS_OF_MONTH) {
+                                    OutlinedTextField(
+                                        value = monthDaysText,
+                                        onValueChange = {
+                                            monthDaysText = it.filter { c ->
+                                                c.isDigit() || c in ",- lasLAS"
+                                            }
+                                        },
+                                        singleLine = true,
+                                        isError = !monthDaysValid,
+                                        label = { Text("Days, e.g. 3,5-8,26,last") },
+                                        modifier = Modifier.fillMaxWidth(),
+                                    )
+                                }
                             }
 
                             else -> Unit
@@ -342,6 +366,7 @@ fun ScheduledItemCreationDialog(
                                 interval = interval,
                                 weekdays = weekdays,
                                 monthlyMode = monthlyMode,
+                                monthDays = parsedMonthDays.orEmpty(),
                                 endDate = endDate,
                             )
                             onEvent(CreateItem(title, description, startDate, repetition))
